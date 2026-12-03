@@ -88,24 +88,6 @@ spec:
                               --from-literal=PAPERLESS_API_TOKEN="$token" \
                               --dry-run=client -o yaml | kubectl apply -f -
                             echo "Paperless API token Secret created/updated."
-                    {{- if .Values.apiTokenJob.startupProbe.enabled }}
-                    startupProbe: {{- include "common.tplvalues.render" (dict "value" (omit .Values.apiTokenJob.startupProbe "enabled") "context" $) | nindent 24 }}
-                        httpGet:
-                            path: /
-                            port: http
-                    {{- end }}
-                    {{- if .Values.apiTokenJob.livenessProbe.enabled }}
-                    livenessProbe: {{- include "common.tplvalues.render" (dict "value" (omit .Values.apiTokenJob.livenessProbe "enabled") "context" $) | nindent 24 }}
-                        httpGet:
-                            path: /
-                            port: http
-                    {{- end }}
-                    {{- if .Values.apiTokenJob.readinessProbe.enabled }}
-                    readinessProbe: {{- include "common.tplvalues.render" (dict "value" (omit .Values.apiTokenJob.readinessProbe "enabled") "context" $) | nindent 24 }}
-                        httpGet:
-                            path: /
-                            port: http
-                    {{- end }}
                     resources: {{- toYaml .Values.apiTokenJob.resources | nindent 24 }}
                     {{- if .Values.apiTokenJob.extraVolumeMounts }}
                     volumeMounts:
