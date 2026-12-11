@@ -4,13 +4,26 @@ metadata:
     name: {{ include "netbird.stunServiceName" . }}
     labels:
         {{- include "netbird.labels" . | nindent 8 }}
-        app.kubernetes.io/component: server
+        {{- with .Values.server.services.stun.labels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    {{- with .Values.server.services.stun.annotations }}
+    annotations:
+        {{- toYaml . | nindent 8 }}
+    {{- end }}
 spec:
     type: {{ .Values.server.services.stun.type }}
+    {{- with .Values.server.services.stun.externalTrafficPolicy }}
+    externalTrafficPolicy: {{ . }}
+    {{- end }}
     ports:
         -   name: stun
             targetPort: stun
             protocol: UDP
             port: {{ .Values.server.services.stun.port }}
     selector:
+        {{- with .Values.server.services.stun.selector }}
+        {{- toYaml . | nindent 8 }}
+        {{- else }}
         {{- include "netbird.componentSelectorLabels" (dict "root" . "component" "server") | nindent 8 }}
+        {{- end }}

@@ -154,11 +154,31 @@ server:
             type: ClusterIP
             # -- HTTP Service port.
             port: 80
+            # -- appProtocol for the HTTP port. Set `kubernetes.io/h2c` when the
+            # port carries h2c/gRPC traffic (e.g. Gateway API GRPCRoute backends).
+            appProtocol: ""
+            # -- externalTrafficPolicy for the HTTP Service.
+            externalTrafficPolicy: ""
+            # -- Extra labels merged into the HTTP Service.
+            labels: {}
+            # -- Annotations for the HTTP Service.
+            annotations: {}
+            # -- Selector override. Defaults to the server component selector.
+            selector: {}
         stun:
             # -- STUN Service type. Use LoadBalancer for UDP exposure with Ingress.
             type: ClusterIP
             # -- STUN UDP port.
             port: 3478
+            # -- externalTrafficPolicy for the STUN Service.
+            externalTrafficPolicy: ""
+            # -- Extra labels merged into the STUN Service.
+            labels: {}
+            # -- Annotations for the STUN Service.
+            annotations: {}
+            # -- Selector override. Defaults to the server component selector;
+            # point it at a dedicated coturn Deployment when one is used.
+            selector: {}
 
     # -- Server CPU and memory requests/limits.
     resources:

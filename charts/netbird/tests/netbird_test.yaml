@@ -232,6 +232,37 @@ tests:
                     path: spec.ports[0].port
                     value: 3478
 
+    -   it: overrides the stun service selector and external traffic policy
+        template: templates/server/stun-service.yaml
+        set:
+            config.domain: netbird.example.com
+            config.authSecret.value: test-auth
+            config.store.encryptionKey.value: test-encryptionKey
+            server.services.stun.type: LoadBalancer
+            server.services.stun.externalTrafficPolicy: Local
+            server.services.stun.selector:
+                app.kubernetes.io/name: netbird-stun
+        asserts:
+            -   equal:
+                    path: spec.externalTrafficPolicy
+                    value: Local
+            -   equal:
+                    path: spec.selector
+                    value:
+                        app.kubernetes.io/name: netbird-stun
+
+    -   it: sets the appProtocol on the http service port
+        template: templates/server/service.yaml
+        set:
+            config.domain: netbird.example.com
+            config.authSecret.value: test-auth
+            config.store.encryptionKey.value: test-encryptionKey
+            server.services.http.appProtocol: kubernetes.io/h2c
+        asserts:
+            -   equal:
+                    path: spec.ports[0].appProtocol
+                    value: kubernetes.io/h2c
+
     -   it: creates bootstrap job when an owner is configured
         template: templates/bootstrap/job.yaml
         set:

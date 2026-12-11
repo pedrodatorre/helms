@@ -145,6 +145,8 @@ It also creates `<release>-<chart>-stun`:
 - Protocol: UDP.
 - Port: `server.services.stun.port`.
 
+Both Services accept `labels`, `annotations`, `selector` and `externalTrafficPolicy` settings under `server.services.http` / `server.services.stun`; the HTTP Service also accepts `appProtocol` (set `kubernetes.io/h2c` when the port carries h2c/gRPC traffic). Use them to, for example, pin a Service to a Cilium LB-IPAM address, advertise it over BGP, or point the STUN Service at a dedicated coturn Deployment instead of the server component.
+
 After installation, check the external address:
 
 ```bash

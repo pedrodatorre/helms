@@ -4,13 +4,26 @@ metadata:
     name: {{ include "netbird.serverServiceName" . }}
     labels:
         {{- include "netbird.labels" . | nindent 8 }}
+        {{- with .Values.server.services.http.labels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    {{- with .Values.server.services.http.annotations }}
+    annotations:
+        {{- toYaml . | nindent 8 }}
+    {{- end }}
 spec:
     type: {{ .Values.server.services.http.type }}
+    {{- with .Values.server.services.http.externalTrafficPolicy }}
+    externalTrafficPolicy: {{ . }}
+    {{- end }}
     ports:
         -   name: http
             targetPort: http
             protocol: TCP
             port: {{ .Values.server.services.http.port }}
+            {{- with .Values.server.services.http.appProtocol }}
+            appProtocol: {{ . }}
+            {{- end }}
         {{- if .Values.metrics.enabled }}
         -   name: metrics
             port: {{ .Values.metrics.port }}
@@ -18,4 +31,8 @@ spec:
             protocol: TCP
         {{- end}}
     selector:
+        {{- with .Values.server.services.http.selector }}
+        {{- toYaml . | nindent 8 }}
+        {{- else }}
         {{- include "netbird.componentSelectorLabels" (dict "root" . "component" "server") | nindent 8 }}
+        {{- end }}
